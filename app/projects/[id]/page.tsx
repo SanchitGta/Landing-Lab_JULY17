@@ -8,6 +8,7 @@ import { REQUIRED_COLUMN_GROUPS } from '@/lib/analyticsParser';
 import { getLatestRunForProject } from '@/lib/runs';
 import AnalyticsUploadForm from './AnalyticsUploadForm';
 import RunOptimizationForm from './RunOptimizationForm';
+import RunResults from './RunResults';
 
 function formatDate(date: Date) {
   return date.toLocaleDateString();
@@ -72,6 +73,7 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
           hasAnalytics={analyticsUpload !== null}
           latestRun={latestRunSummary}
         />
+        <RunResults run={latestRun} />
       </section>
     </main>
   );
