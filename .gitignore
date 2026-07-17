@@ -4,3 +4,4 @@ node_modules
 .env.test
 prisma/dev.db
 prisma/test.db
+.mindlap/config.json
