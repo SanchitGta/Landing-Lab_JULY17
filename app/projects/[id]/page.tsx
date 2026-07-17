@@ -5,16 +5,23 @@ import { getSessionUser } from '@/lib/auth';
 import { getProjectForUser } from '@/lib/projects';
 import { getAnalyticsUploadForProject } from '@/lib/analytics';
 import { REQUIRED_COLUMN_GROUPS } from '@/lib/analyticsParser';
-import { getLatestRunForProject } from '@/lib/runs';
+import { getRunsForProject } from '@/lib/runs';
 import AnalyticsUploadForm from './AnalyticsUploadForm';
 import RunOptimizationForm from './RunOptimizationForm';
 import RunResults from './RunResults';
+import RunHistory from './RunHistory';
 
 function formatDate(date: Date) {
   return date.toLocaleDateString();
 }
 
-export default async function ProjectDetailPage({ params }: { params: Promise<{ id: string }> }) {
+export default async function ProjectDetailPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ run?: string }>;
+}) {
   const session = await getSessionUser(await cookies());
   if (!session) {
     redirect('/login');
@@ -30,13 +37,17 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
 
   const analyticsUpload = await getAnalyticsUploadForProject(project.id);
 
-  const latestRun = await getLatestRunForProject(project.id);
+  const runs = await getRunsForProject(project.id);
+  const latestRun = runs[0] ?? null;
   const latestRunSummary = latestRun && {
     status: latestRun.status,
     failureReason: latestRun.failureReason,
     createdAt: latestRun.createdAt.toISOString(),
     variantCount: latestRun.variants?.length ?? 0,
   };
+
+  const { run: selectedRunId } = await searchParams;
+  const selectedRun = (selectedRunId && runs.find((r) => r.id === selectedRunId)) || latestRun;
 
   return (
     <main className="wide">
@@ -73,7 +84,9 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
           hasAnalytics={analyticsUpload !== null}
           latestRun={latestRunSummary}
         />
-        <RunResults run={latestRun} />
+        <h3>Run history</h3>
+        <RunHistory projectId={project.id} runs={runs} selectedRunId={selectedRun?.id ?? null} />
+        <RunResults run={selectedRun} />
       </section>
     </main>
   );
