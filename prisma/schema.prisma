@@ -16,12 +16,24 @@ model User {
 }
 
 model Project {
-  id        String   @id @default(cuid())
-  url       String
-  name      String
-  userId    String
-  user      User     @relation(fields: [userId], references: [id])
-  createdAt DateTime @default(now())
+  id              String            @id @default(cuid())
+  url             String
+  name            String
+  userId          String
+  user            User              @relation(fields: [userId], references: [id])
+  createdAt       DateTime          @default(now())
+  analyticsUpload AnalyticsUpload?
 
   @@index([userId])
+}
+
+model AnalyticsUpload {
+  id         String   @id @default(cuid())
+  projectId  String   @unique
+  project    Project  @relation(fields: [projectId], references: [id])
+  filename   String
+  format     String
+  pages      String
+  events     String
+  uploadedAt DateTime @default(now())
 }

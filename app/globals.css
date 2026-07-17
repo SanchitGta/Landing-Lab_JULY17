@@ -79,3 +79,8 @@ main.wide {
   color: #666;
   font-size: 0.9rem;
 }
+
+.success {
+  color: #0a7a0a;
+  font-size: 0.9rem;
+}

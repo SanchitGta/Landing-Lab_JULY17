@@ -3,6 +3,9 @@ import { redirect, notFound } from 'next/navigation';
 import Link from 'next/link';
 import { getSessionUser } from '@/lib/auth';
 import { getProjectForUser } from '@/lib/projects';
+import { getAnalyticsUploadForProject } from '@/lib/analytics';
+import { REQUIRED_COLUMN_GROUPS } from '@/lib/analyticsParser';
+import AnalyticsUploadForm from './AnalyticsUploadForm';
 
 function formatDate(date: Date) {
   return date.toLocaleDateString();
@@ -22,6 +25,8 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
     notFound();
   }
 
+  const analyticsUpload = await getAnalyticsUploadForProject(project.id);
+
   return (
     <main className="wide">
       <p>
@@ -34,6 +39,22 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
         </a>
       </p>
       <p className="muted">Created {formatDate(project.createdAt)}</p>
+      <section>
+        <h2>Analytics</h2>
+        <p className="muted">Required columns:</p>
+        <ul>
+          {REQUIRED_COLUMN_GROUPS.map((g) => (
+            <li key={g.label}>{g.label}</li>
+          ))}
+        </ul>
+        {analyticsUpload && (
+          <p className="muted">
+            Current upload: {analyticsUpload.filename} ({analyticsUpload.format.toUpperCase()}) —{' '}
+            {formatDate(analyticsUpload.uploadedAt)}
+          </p>
+        )}
+        <AnalyticsUploadForm projectId={project.id} />
+      </section>
       <section>
         <h2>Optimization runs</h2>
         <p className="muted">No optimization runs yet.</p>
