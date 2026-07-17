@@ -12,4 +12,16 @@ model User {
   email        String   @unique
   passwordHash String
   createdAt    DateTime @default(now())
+  projects     Project[]
+}
+
+model Project {
+  id        String   @id @default(cuid())
+  url       String
+  name      String
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  createdAt DateTime @default(now())
+
+  @@index([userId])
 }
