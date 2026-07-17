@@ -5,7 +5,9 @@ import { getSessionUser } from '@/lib/auth';
 import { getProjectForUser } from '@/lib/projects';
 import { getAnalyticsUploadForProject } from '@/lib/analytics';
 import { REQUIRED_COLUMN_GROUPS } from '@/lib/analyticsParser';
+import { getLatestRunForProject } from '@/lib/runs';
 import AnalyticsUploadForm from './AnalyticsUploadForm';
+import RunOptimizationForm from './RunOptimizationForm';
 
 function formatDate(date: Date) {
   return date.toLocaleDateString();
@@ -26,6 +28,14 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
   }
 
   const analyticsUpload = await getAnalyticsUploadForProject(project.id);
+
+  const latestRun = await getLatestRunForProject(project.id);
+  const latestRunSummary = latestRun && {
+    status: latestRun.status,
+    failureReason: latestRun.failureReason,
+    createdAt: latestRun.createdAt.toISOString(),
+    variantCount: latestRun.variants?.length ?? 0,
+  };
 
   return (
     <main className="wide">
@@ -57,7 +67,11 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
       </section>
       <section>
         <h2>Optimization runs</h2>
-        <p className="muted">No optimization runs yet.</p>
+        <RunOptimizationForm
+          projectId={project.id}
+          hasAnalytics={analyticsUpload !== null}
+          latestRun={latestRunSummary}
+        />
       </section>
     </main>
   );

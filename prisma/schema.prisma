@@ -23,6 +23,7 @@ model Project {
   user            User              @relation(fields: [userId], references: [id])
   createdAt       DateTime          @default(now())
   analyticsUpload AnalyticsUpload?
+  runs            OptimizationRun[]
 
   @@index([userId])
 }
@@ -36,4 +37,18 @@ model AnalyticsUpload {
   pages      String
   events     String
   uploadedAt DateTime @default(now())
+}
+
+model OptimizationRun {
+  id            String    @id @default(cuid())
+  projectId     String
+  project       Project   @relation(fields: [projectId], references: [id])
+  status        String
+  signals       String?
+  variants      String?
+  failureReason String?
+  createdAt     DateTime  @default(now())
+  completedAt   DateTime?
+
+  @@index([projectId])
 }
